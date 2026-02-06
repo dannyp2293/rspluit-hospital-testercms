@@ -1,0 +1,3 @@
+Lokasi konfigurasi ada di /etc/nginx/sites-available
+1. /etc/nginx/sites-available/pluit-hospital-cms <- Untuk settingan cms
+2. /etc/nginx/sites-available/pluit-hospital-api <- Untuk settingan api di port http://10.7.0.15:8080/api/health-check

@@ -1,0 +1,6 @@
+@include('layouts.include.frontpage.head')
+@include('layouts.include.frontpage.menu')
+@yield('content')
+@include('layouts.include.frontpage.bottom-navigation')
+@include('layouts.include.frontpage.footer')
+@include('layouts.include.frontpage.script')

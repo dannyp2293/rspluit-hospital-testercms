@@ -277,63 +277,6 @@ class McuRecordController extends Controller
         ]);
     }
 
-    // STEP 2: simpan Ringkasan Dokter (dokter)
-    // public function stepTwoStore(Request $request)
-    // {
-    //     $request->validate([
-    //         'mcu_patient_id' => 'required|exists:mcu_patients,id',
-    //         'doctor_id'      => 'required|exists:doctors,id',
-    //         'diagnoses'      => 'nullable|string',
-    //         'suggestions'    => 'nullable|string',
-    //         'other_suggestion' => 'nullable|string',
-    //         'mcu_suggestion_template_id' => 'nullable|string',
-    //     ]);
-
-    //     // Ambil record terbaru
-    //     $record = McuRecord::where('mcu_patient_id', $request->mcu_patient_id)
-    //         ->latest('id')
-    //         ->first();
-
-    //     // Log::info('stepTwoStore', ['data pasien' => $record]);
-
-    //     if (!$record || !$record->examination) {
-    //         return response()->json([
-    //             'status' => false,
-    //             'message' => 'Pemeriksaan awal belum dilakukan.',
-    //         ], 422);
-    //     }
-
-    //     $isOther = $request->mcu_suggestion_template_id === 'OTHER';
-
-    //     // Log::info('isOther', ['isOther' => $isOther]);
-
-    //     $templateId = $isOther
-    //         ? null
-    //         : $request->mcu_suggestion_template_id;
-
-    //     $summary = McuSummary::updateOrCreate(
-    //         ['mcu_record_id' => $record->id],
-    //         [
-    //             'diagnoses' => $request->diagnoses,
-    //             'suggestions' => $isOther ? null : $request->suggestions,
-    //             'other_suggestion' => $isOther ? $request->other_suggestion : null,
-
-    //             'doctor_id' => $request->doctor_id,
-    //             'summary_date' => now()->toDateString(),
-    //             'mcu_suggestion_template_id' => $templateId,
-    //             'user_id' => Auth::id() ?? 1,
-    //         ]
-    //     );
-
-    //     //  Log::info('summary', ['summary' => $summary]);
-
-    //     return response()->json([
-    //         'status' => true,
-    //         'message' => 'Ringkasan dokter berhasil disimpan.',
-    //         'summary_id' => $summary->id,
-    //     ]);
-    // }
-
     public function stepTwoStore(Request $request)
     {
         $request->validate([
@@ -479,7 +422,17 @@ class McuRecordController extends Controller
                     'immunization_history'   => $record->immunization_history,
                 ],
                 'examination' => $record->examination,
-                'summary' => $record->summary ? [ /* ... */] : null,
+                'summary' => $record->summary ? [
+                    'doctor_id'                  => $record->summary->doctor_id,
+                    'doctor_name'                => optional($record->summary->doctor)->full_name,
+                    'diagnoses'                  => $record->summary->diagnoses,
+                    'suggestions'                => $record->summary->suggestions,
+                    'other_suggestion'           => $record->summary->other_suggestion,
+                    'summary_date'               => $record->summary->summary_date,
+                    'mcu_suggestion_template_id' => $record->summary->mcu_suggestion_template_id,
+                    'template_name'              => optional($record->summary->template)->name,
+                    'template_description'       => optional($record->summary->template)->description,
+                ] : null,
                 'history' => $history,
             ]);
         }
@@ -728,75 +681,6 @@ class McuRecordController extends Controller
         // ============================
         return response()->json($out);
     }
-
-    // public function history($patientId)
-    // {
-    //     $records = McuRecord::where('mcu_patient_id', $patientId)
-    //         ->with([
-    //             'examination',
-    //             'summary.doctor:id,full_name',
-    //             'summary.template:id,name'
-    //         ])
-    //         ->orderBy('examination_date', 'asc')
-    //         ->get();
-
-    //     $out = $records->map(function ($r) {
-    //         $habits = is_string($r->habits) ? json_decode($r->habits, true) : $r->habits;
-    //         $workEnv = is_string($r->work_environment) ? json_decode($r->work_environment, true) : $r->work_environment;
-
-    //         return [
-    //             'id'                => $r->id,
-    //             'examination_date'  => $r->examination_date,
-    //             'record' => [
-    //                 'id'                     => $r->id,
-    //                 'examination_date'       => $r->examination_date,
-    //                 'complaint'              => $r->complaint,
-    //                 'medical_history'        => $r->medical_history,
-    //                 'immunization'           => $r->immunization,
-    //                 'allergy'                => $r->allergy,
-    //                 'habits'                 => $habits,
-    //                 'work_environment'       => $workEnv,
-    //                 'family_disease_history' => $r->family_disease_history,
-    //             ],
-    //             'examination' => $r->examination ? [
-    //                 'blood_pressure'   => $r->examination->blood_pressure,
-    //                 'weight'           => $r->examination->weight,
-    //                 'height'           => $r->examination->height,
-    //                 'pulse'            => $r->examination->pulse,
-    //                 'pulse_rhythm'     => $r->examination->pulse_rhythm,
-    //                 'respiration_rate' => $r->examination->respiration_rate,
-    //                 'bmi'              => $r->examination->bmi,
-    //                 'bmi_status'       => $r->examination->bmi_status,
-    //                 'head'             => $r->examination->head,
-    //                 'eyes'             => $r->examination->eyes,
-    //                 'eye_right'        => $r->examination->eye_right,
-    //                 'eye_left'         => $r->examination->eye_left,
-    //                 'color_blind'      => $r->examination->color_blind,
-    //                 'throat'           => $r->examination->throat,
-    //                 'teeth'            => $r->examination->teeth,
-    //                 'neck'             => $r->examination->neck,
-    //                 'chest'            => $r->examination->chest,
-    //                 'heart'            => $r->examination->heart,
-    //                 'lungs'            => $r->examination->lungs,
-    //                 'abdomen'          => $r->examination->abdomen,
-    //                 'genital'          => $r->examination->genital,
-    //                 'extremities'      => $r->examination->extremities,
-    //                 'others'           => $r->examination->others,
-    //             ] : null,
-    //             'summary' => $r->summary ? [
-    //                 'doctor_id'                  => $r->summary->doctor_id,
-    //                 'doctor_name'                => optional($r->summary->doctor)->full_name,
-    //                 'diagnoses'                  => $r->summary->diagnoses,
-    //                 'suggestions'                => $r->summary->suggestions,
-    //                 'summary_date'               => $r->summary->summary_date,
-    //                 'mcu_suggestion_template_id' => $r->summary->mcu_suggestion_template_id,
-    //                 'template_name'              => optional($r->summary->template)->name,
-    //             ] : null,
-    //         ];
-    //     });
-
-    //     return response()->json($out);
-    // }
 
     public function stepOnePreview($patientId)
     {

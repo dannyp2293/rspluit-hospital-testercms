@@ -33,6 +33,7 @@ return [
     |
     */
 
+    
     'pdf' => [
         'enabled' => true,
         'binary'  => base_path(env('WKHTML_PDF_BINARY', 'bin/wkhtmltopdf')),
